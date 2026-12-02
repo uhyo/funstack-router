@@ -13,8 +13,8 @@
     "format:check": "oxfmt --check ."
   },
   "devDependencies": {
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "turbo": "^2.11.13"
   },
   "packageManager": "pnpm@10.25.0"
