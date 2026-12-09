@@ -13,9 +13,9 @@
     "format:check": "oxfmt --check ."
   },
   "devDependencies": {
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
-    "turbo": "^2.11.13"
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "turbo": "^2.11.14"
   },
   "packageManager": "pnpm@10.25.0"
 }
