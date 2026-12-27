@@ -114,6 +114,31 @@ describe("hooks", () => {
       });
     });
 
+    it("handles an aborted search update when a newer update supersedes it", async () => {
+      function Search() {
+        const [params, setParams] = useSearchParams();
+        return (
+          <button
+            onClick={() => {
+              setParams({ q: "a" });
+              setParams({ q: "ab" });
+            }}
+          >
+            {params.get("q")}
+          </button>
+        );
+      }
+
+      render(<Router routes={[{ path: "/", component: Search }]} />);
+      mockNavigation.navigate.mockReturnValueOnce({
+        committed: Promise.resolve(mockNavigation.currentEntry),
+        finished: Promise.reject(new DOMException("Superseded", "AbortError")),
+      });
+
+      await act(async () => screen.getByRole("button").click());
+      expect(screen.getByRole("button").textContent).toBe("ab");
+    });
+
     it("updates search params with function", () => {
       mockNavigation = setupNavigationMock("http://localhost/page?foo=bar");
 

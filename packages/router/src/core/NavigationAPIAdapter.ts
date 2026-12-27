@@ -240,11 +240,7 @@ export class NavigationAPIAdapter implements RouterAdapter {
   }
 
   navigate(to: string, options?: NavigateOptions): void {
-    navigation.navigate(to, {
-      history: options?.replace ? "replace" : "push",
-      state: options?.state,
-      info: options?.info,
-    });
+    void this.navigateAsync(to, options).catch(() => {});
   }
 
   async navigateAsync(to: string, options?: NavigateOptions): Promise<void> {
@@ -253,7 +249,8 @@ export class NavigationAPIAdapter implements RouterAdapter {
       state: options?.state,
       info: options?.info,
     });
-    await result.finished;
+    // A navigation canceled before commit rejects both promises.
+    await Promise.all([result.committed, result.finished]);
   }
 
   setupInterception(

@@ -15,6 +15,39 @@ afterEach(() => {
   cleanupNavigationMock();
 });
 
+describe("interrupted navigations", () => {
+  it("handles both rejections when a void navigation is canceled before commit", () => {
+    const error = new DOMException("Canceled", "AbortError");
+    mockNav.navigate.mockReturnValueOnce({
+      committed: Promise.reject(error),
+      finished: Promise.reject(error),
+    });
+
+    adapter.navigate("/canceled");
+    expect(mockNav.navigate).toHaveBeenCalledOnce();
+  });
+
+  it("rejects navigateAsync once when a navigation is canceled before commit", async () => {
+    const error = new DOMException("Canceled", "AbortError");
+    mockNav.navigate.mockReturnValueOnce({
+      committed: Promise.reject(error),
+      finished: Promise.reject(error),
+    });
+
+    await expect(adapter.navigateAsync("/canceled")).rejects.toBe(error);
+  });
+
+  it("still rejects navigateAsync when a committed navigation is superseded", async () => {
+    const error = new DOMException("Superseded", "AbortError");
+    mockNav.navigate.mockReturnValueOnce({
+      committed: Promise.resolve(mockNav.currentEntry),
+      finished: Promise.reject(error),
+    });
+
+    await expect(adapter.navigateAsync("/slow")).rejects.toBe(error);
+  });
+});
+
 describe("setupInterception", () => {
   const routes = internalRoutes([
     { path: "/", component: () => null },
