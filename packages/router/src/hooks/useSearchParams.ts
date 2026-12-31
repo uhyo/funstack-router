@@ -58,10 +58,11 @@ export function useSearchParams(): [URLSearchParams, SetSearchParams] {
       // Replacing the current entry keeps its state (including per-route
       // state set via setState); pushing creates a fresh entry without
       // state, like any other push navigation.
+      // A later update can supersede this one, and the setter returns void.
       void navigateAsync(url.pathname + url.search + url.hash, {
         replace,
         state: replace ? locationState : undefined,
-      });
+      }).catch(() => {});
     },
     [currentUrl, navigateAsync, locationState],
   );
